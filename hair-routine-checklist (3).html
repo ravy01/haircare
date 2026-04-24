@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hair Care & Diet Routine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3ED;
+    --warm-white: #FDFAF6;
+    --brown: #5C3D2E;
+    --brown-light: #8B6355;
+    --brown-faint: #E8DDD5;
+    --green: #4A7C59;
+    --green-light: #D6EAD8;
+    --gold: #C9973A;
+    --gold-light: #FAF0D7;
+    --text: #2C1F17;
+    --text-muted: #8B7355;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .header-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 6vw, 38px);
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1.2;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .header p {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* Day selector */
+  .day-selector {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 28px;
+    scrollbar-width: none;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .day-selector::-webkit-scrollbar { display: none; }
+
+  .day-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--brown-faint);
+    background: var(--warm-white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .day-btn.active {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: white;
+  }
+
+  .day-btn.has-progress {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .day-btn.completed {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 22px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .section-icon.diet { background: var(--gold-light); }
+  .section-icon.hair { background: var(--green-light); }
+  .section-icon.weekly { background: var(--brown-faint); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brown);
+  }
+
+  .section-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* Task card */
+  .task {
+    background: var(--warm-white);
+    border: 1.5px solid var(--brown-faint);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: transparent;
+    border-radius: 14px 0 0 14px;
+    transition: all 0.25s;
+  }
+
+  .task.done::before { background: var(--green); }
+  .task.done { background: #F4FBF5; border-color: #C2E0C8; }
+
+  .task:active { transform: scale(0.98); }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--brown-faint);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .task.done .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .check-icon {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .task.done .check-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .task-content { flex: 1; }
+
+  .task-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .task.done .task-label {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--green);
+  }
+
+  .task-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .task-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tag-diet { background: var(--gold-light); color: var(--gold); }
+  .tag-hair { background: var(--green-light); color: var(--green); }
+  .tag-weekly { background: var(--brown-faint); color: var(--brown-light); }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--warm-white);
+    border: 1.5px solid var(--brown-faint);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.05s ease both;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brown);
+  }
+
+  .progress-count span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .progress-track {
+    height: 8px;
+    background: var(--brown-faint);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #6BBF80);
+    border-radius: 20px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Weekly note */
+  .weekly-note {
+    background: var(--gold-light);
+    border: 1.5px solid #EACF8A;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+
+  .weekly-note p {
+    font-size: 12.5px;
+    color: #7A5A1A;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .weekly-note strong { font-weight: 600; }
+
+  /* Reset btn */
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--brown-faint);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--brown-light); color: var(--brown); }
+
+  /* Congrats overlay */
+  .congrats {
+    position: fixed;
+    inset: 0;
+    background: rgba(92,61,46,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    padding: 24px;
+  }
+
+  .congrats.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .congrats-card {
+    background: var(--warm-white);
+    border-radius: 24px;
+    padding: 36px 28px;
+    text-align: center;
+    max-width: 320px;
+    width: 100%;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .congrats.show .congrats-card { transform: scale(1); }
+
+  .congrats-emoji { font-size: 48px; margin-bottom: 16px; }
+
+  .congrats-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--brown);
+    margin-bottom: 8px;
+  }
+
+  .congrats-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .congrats-close {
+    background: var(--brown);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Your Daily Routine</div>
+  <h1>Hair Care &<br><em>Nutrition</em> Checklist</h1>
+  <p>Track daily habits to slow thinning & strengthen hair</p>
+</div>
+
+<div class="day-selector" id="daySelector"></div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-top">
+    <div class="progress-label">TODAY'S PROGRESS</div>
+    <div class="progress-count" id="progressCount">0 <span>/ 0 tasks</span></div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div id="taskList"></div>
+
+<div class="weekly-note">
+  <span>💡</span>
+  <p><strong>Remember:</strong> Consistency matters more than perfection. Even 70% daily adherence over 3 months makes a visible difference in hair strength and density.</p>
+</div>
+
+<button class="reset-btn" onclick="resetDay()">↺ Reset today's checklist</button>
+
+
+<!-- Congrats overlay -->
+<div class="congrats" id="congrats">
+  <div class="congrats-card">
+    <div class="congrats-emoji">🌿</div>
+    <h2>Day Complete!</h2>
+    <p>You've finished all tasks for today. Keep the streak going — your hair will thank you.</p>
+    <button class="congrats-close" onclick="document.getElementById('congrats').classList.remove('show')">Great!</button>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const TASKS = {
+  daily: [
+    { id:'d1', label:'Eat protein at breakfast', note:'2–3 eggs, fish, or tofu', type:'diet' },
+    { id:'d2', label:'Include protein at lunch', note:'Rice + fish or chicken + veggies', type:'diet' },
+    { id:'d3', label:'Eat protein at dinner', note:'Beef, fish, tofu, or lentils', type:'diet' },
+    { id:'d4', label:'Eat a fruit or vitamin C source', note:'Mango, lime, guava, or tomato', type:'diet' },
+    { id:'d5', label:'Drink enough water', note:'At least 6–8 glasses', type:'diet' },
+    { id:'d6', label:'Take daily multivitamin / biotin', note:'With a meal for better absorption', type:'diet' },
+    { id:'d7', label:'Scalp massage 2–3 minutes', note:'Use fingertips, gentle circular motion', type:'hair' },
+    { id:'d8', label:'Avoid tight hairstyles today', note:'No pulling back hair tightly', type:'hair' },
+    { id:'d9', label:'Sleep 7–8 hours', note:'Hair repairs during sleep', type:'diet' },
+  ],
+  washDay: [
+    { id:'w1', label:'Wash with sulfate-free shampoo', note:'Leave on scalp 1–2 min before rinsing', type:'hair' },
+    { id:'w2', label:'Conditioner on ends only', note:'Avoid the scalp area', type:'hair' },
+    { id:'w3', label:'Pat dry gently — no rubbing', note:'Use a soft towel or microfibre cloth', type:'hair' },
+  ],
+  weekly: [
+    { id:'wk1', label:'Scalp scrub or ACV rinse', note:'Once per week to clear follicle buildup', type:'weekly' },
+    { id:'wk2', label:'Eat shellfish or pumpkin seeds', note:'Zinc-rich foods for follicle health', type:'weekly' },
+    { id:'wk3', label:'Check in: stress level this week?', note:'High stress = more shedding. Adjust sleep/rest', type:'weekly' },
+  ]
+};
+
+// Determine wash days (Mon, Wed, Fri = index 0,2,4)
+const WASH_DAYS = [0, 2, 4];
+
+let today = new Date().getDay(); // 0=Sun
+// Convert to Mon-based index
+let todayIdx = today === 0 ? 6 : today - 1;
+
+let selectedDay = todayIdx;
+let storage = JSON.parse(localStorage.getItem('hairRoutine') || '{}');
+
+function getWeekKey() {
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - (now.getDay() === 0 ? 6 : now.getDay() - 1));
+  return startOfWeek.toISOString().slice(0,10);
+}
+
+function getDayKey(dayIdx) {
+  return getWeekKey() + '-d' + dayIdx;
+}
+
+function getChecked(dayIdx) {
+  return storage[getDayKey(dayIdx)] || [];
+}
+
+function setChecked(dayIdx, arr) {
+  storage[getDayKey(dayIdx)] = arr;
+  localStorage.setItem('hairRoutine', JSON.stringify(storage));
+}
+
+function getTasksForDay(dayIdx) {
+  const isWash = WASH_DAYS.includes(dayIdx);
+  const isFriday = dayIdx === 4;
+  let tasks = [...TASKS.daily];
+  if (isWash) tasks = [...tasks, ...TASKS.washDay];
+  if (isFriday) tasks = [...tasks, ...TASKS.weekly];
+  return tasks;
+}
+
+function renderDays() {
+  const sel = document.getElementById('daySelector');
+  sel.innerHTML = '';
+  DAYS.forEach((d, i) => {
+    const tasks = getTasksForDay(i);
+    const checked = getChecked(i);
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    if (i === todayIdx) btn.textContent = d + ' ·';
+    else btn.textContent = d;
+
+    if (checked.length > 0 && checked.length < tasks.length) btn.classList.add('has-progress');
+    else if (checked.length > 0 && checked.length >= tasks.length) btn.classList.add('completed');
+    if (i === selectedDay) btn.classList.add('active');
+
+    btn.onclick = () => { selectedDay = i; render(); };
+    sel.appendChild(btn);
+  });
+}
+
+function renderTasks() {
+  const tasks = getTasksForDay(selectedDay);
+  const checked = getChecked(selectedDay);
+  const isWash = WASH_DAYS.includes(selectedDay);
+
+  const container = document.getElementById('taskList');
+  container.innerHTML = '';
+
+  // Diet section
+  const dietTasks = tasks.filter(t => t.type === 'diet');
+  const hairTasks = tasks.filter(t => t.type === 'hair');
+  const weeklyTasks = tasks.filter(t => t.type === 'weekly');
+  const washTasks = tasks.filter(t => t.id.startsWith('w') && !t.id.startsWith('wk'));
+
+  renderSection(container, '🥗', 'Nutrition', 'Eat well today', dietTasks, checked, 'diet');
+  renderSection(container, '🌿', 'Hair Care', isWash ? 'Wash day' : 'Scalp care day', [...hairTasks, ...washTasks], checked, 'hair');
+  if (weeklyTasks.length) renderSection(container, '📅', 'Weekly Check-in', 'End of week tasks', weeklyTasks, checked, 'weekly');
+}
+
+function renderSection(container, icon, title, sub, tasks, checked, type) {
+  const sec = document.createElement('div');
+  sec.className = 'section';
+
+  sec.innerHTML = `
+    <div class="section-header">
+      <div class="section-icon ${type}">${icon}</div>
+      <div>
+        <div class="section-title">${title}</div>
+        <div class="section-sub">${sub}</div>
+      </div>
+    </div>
+  `;
+
+  tasks.forEach(task => {
+    const done = checked.includes(task.id);
+    const card = document.createElement('div');
+    card.className = 'task' + (done ? ' done' : '');
+    card.innerHTML = `
+      <div class="checkbox"><span class="check-icon">✓</span></div>
+      <div class="task-content">
+        <div class="task-label">${task.label}</div>
+        <div class="task-note">${task.note}</div>
+      </div>
+      <span class="task-tag tag-${task.type}">${task.type}</span>
+    `;
+    card.onclick = () => toggleTask(task.id);
+    sec.appendChild(card);
+  });
+
+  container.appendChild(sec);
+}
+
+function updateProgress() {
+  const tasks = getTasksForDay(selectedDay);
+  const checked = getChecked(selectedDay);
+  const total = tasks.length;
+  const done = checked.length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+
+  document.getElementById('progressCount').innerHTML = `${done} <span>/ ${total} tasks</span>`;
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  if (done === total && total > 0) {
+    setTimeout(() => document.getElementById('congrats').classList.add('show'), 400);
+  }
+}
+
+function toggleTask(id) {
+  let checked = getChecked(selectedDay);
+  if (checked.includes(id)) {
+    checked = checked.filter(x => x !== id);
+  } else {
+    checked.push(id);
+  }
+  setChecked(selectedDay, checked);
+  render();
+}
+
+function resetDay() {
+  setChecked(selectedDay, []);
+  render();
+}
+
+function render() {
+  renderDays();
+  renderTasks();
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
